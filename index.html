@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ar" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRAWLER // Cyber Recon 3D</title>
+  <style>
+    :root {
+      --bg: #03070b;
+      --panel: rgba(5, 14, 20, 0.88);
+      --border: rgba(56, 189, 248, 0.22);
+      --cyan: #38bdf8;
+      --amber: #fbbf24;
+      --green: #34d399;
+      --pink: #f472b6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #07131c 0%, #020508 75%);
+      color: #cffafe;
+      font-family: "JetBrains Mono", Consolas, monospace;
+    }
+    #app { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; }
+    .topbar {
+      height: 42px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; background: rgba(2, 10, 15, 0.92);
+      border-bottom: 1px solid var(--border); font-size: 11px; letter-spacing: 0.08em; z-index: 20;
+    }
+    .topbar-left { display: flex; gap: 16px; }
+    .nav-btn { color: #93c5fd; padding: 4px 8px; border-radius: 4px; }
+    .nav-btn.active { background: rgba(56, 189, 248, 0.14); color: #fff; box-shadow: 0 0 12px rgba(56,189,248,.25); }
+    .status { color: var(--green); font-weight: 700; }
+    .main { position: relative; flex: 1; overflow: hidden; }
+    #graph { position: absolute; inset: 0; }
+    .left-terminal {
+      position: absolute; left: 10px; top: 12px; width: 210px; max-height: 68%;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+      padding: 10px; font-size: 10px; overflow: hidden; z-index: 10;
+    }
+    .left-terminal h4 { color: var(--amber); font-size: 10px; margin-bottom: 8px; letter-spacing: 0.12em; }
+    .log-line { color: #67e8f9; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .right-panel {
+      position: absolute; right: 10px; top: 12px; bottom: 50px; width: 300px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+      padding: 12px; z-index: 12; overflow-y: auto; font-size: 10px;
+    }
+    .panel-title { color: var(--cyan); margin-bottom: 8px; display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed rgba(56,189,248,.12); }
+    .row b { color: var(--amber); }
+    .ai-box {
+      margin-top: 10px; background: rgba(2,20,28,.75); border: 1px solid rgba(52,211,153,.28);
+      border-radius: 5px; padding: 9px; line-height: 1.5; white-space: pre-wrap; color: #a7f3d0;
+    }
+    .bottom {
+      height: 38px; display: flex; align-items: center; justify-content: center; gap: 14px;
+      background: rgba(2,10,15,.94); border-top: 1px solid var(--border);
+      font-size: 10px; letter-spacing: .12em; color: var(--amber); z-index: 20;
+    }
+    .center-badge {
+      position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+      background: rgba(2,12,18,.85); border: 1px solid var(--amber); color: var(--amber);
+      padding: 6px 14px; border-radius: 999px; font-size: 11px; z-index: 15;
+    }
+    @media (max-width: 800px) {
+      .left-terminal { display: none; }
+      .right-panel { width: 220px; font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="nav-btn">BACK</span>
+      <span class="nav-btn">HOME</span>
+      <span class="nav-btn active">CRAWLER</span>
+      <span class="nav-btn">BRAIN</span>
+      <span class="nav-btn">MASTERING</span>
+      <span class="nav-btn">DESK</span>
+    </div>
+    <div class="status" id="clock">LIVE</div>
+  </header>
+
+  <div class="main">
+    <div id="graph"></div>
+    <aside class="left-terminal">
+      <h4>ENDPOINTS READ // LOG STREAM</h4>
+      <div id="logs"></div>
+    </aside>
+    <aside class="right-panel">
+      <div class="panel-title"><span>AI BRAIN // RECON</span><span style="color:#34d399">ONLINE</span></div>
+      <div class="row"><span>TARGET</span><b id="m-host">...</b></div>
+      <div class="row"><span>NODES</span><b id="m-nodes">0</b></div>
+      <div class="row"><span>LINKS</span><b id="m-links">0</b></div>
+      <div class="row"><span>FINDINGS</span><b id="m-find">0</b></div>
+      <div id="tech-wrap" style="margin-top:8px;color:#f472b6">TECHNOLOGIES</div>
+      <div id="tech-list" style="margin-top:4px;color:#e0f2fe"></div>
+      <div style="margin-top:10px;color:#f472b6">AI ANALYSIS</div>
+      <div class="ai-box" id="ai-report">Loading...</div>
+    </aside>
+    <div class="center-badge" id="badge">TARGET: loading...</div>
+  </div>
+
+  <footer class="bottom">
+    <span>REPLAY OF THE LAST 3D SCANS</span>
+    <span>•</span>
+    <span id="bottom-stats">NODES 0 // LINKS 0</span>
+  </footer>
+</div>
+
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script src="https://unpkg.com/three-spritetext@1.8.2/dist/three-spritetext.min.js"></script>
+<script src="https://unpkg.com/3d-force-graph@1.73.4/dist/3d-force-graph.min.js"></script>
+<script>
+const COLORS = {
+  Target: '#fbbf24', Host: '#34d399', IP: '#818cf8', WebPage: '#38bdf8',
+  SecurityHeader: '#22d3ee', Technology: '#fb923c', External: '#a78bfa',
+  Endpoint: '#f472b6', Asset: '#93c5fd', Meta: '#e879f9', Finding: '#f43f5e'
+};
+
+function makeNode(node) {
+  const color = COLORS[node.group] || '#38bdf8';
+  const g = new THREE.Group();
+  const size = Math.max(1.2, (node.size || 6) * 0.28);
+  const sphere = new THREE.Mesh(
+    new THREE.SphereGeometry(size, 14, 14),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95 })
+  );
+  g.add(sphere);
+  const glow = new THREE.Mesh(
+    new THREE.SphereGeometry(size * 1.9, 14, 14),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending })
+  );
+  g.add(glow);
+  const label = new SpriteText(node.label || node.id);
+  label.color = '#e0f2fe';
+  label.textHeight = node.group === 'Target' ? 4 : 2.5;
+  label.backgroundColor = 'rgba(2,12,18,0.72)';
+  label.padding = 1.5;
+  label.borderRadius = 2;
+  label.position.y = -size * 2;
+  g.add(label);
+  return g;
+}
+
+const FALLBACK = {
+  nodes: [
+    { id: 'TARGET', label: 'CRAWLER CORE', group: 'Target', size: 20 },
+    { id: 'tech', label: 'Technologies', group: 'Technology', size: 10 },
+    { id: 'tech1', label: 'React', group: 'Technology', size: 8 },
+    { id: 'tech2', label: 'Three.js', group: 'Technology', size: 8 },
+    { id: 'tech3', label: 'Python', group: 'Technology', size: 8 },
+    { id: 'web', label: 'Web Endpoints', group: 'WebPage', size: 10 },
+    { id: 'web1', label: '/Product-Showcase/', group: 'WebPage', size: 8 },
+    { id: 'sec', label: 'Security Headers', group: 'SecurityHeader', size: 8 },
+    { id: 'sec1', label: 'CSP Missing', group: 'Finding', size: 8 }
+  ],
+  links: [
+    { source: 'TARGET', target: 'tech' },
+    { source: 'tech', target: 'tech1' },
+    { source: 'tech', target: 'tech2' },
+    { source: 'tech', target: 'tech3' },
+    { source: 'TARGET', target: 'web' },
+    { source: 'web', target: 'web1' },
+    { source: 'TARGET', target: 'sec' },
+    { source: 'sec', target: 'sec1' }
+  ],
+  meta: {
+    host: 'ishakdiga55-ops.github.io',
+    technologies: ['React', 'Three.js', 'Python'],
+    findings: [{ title: 'CSP Missing', severity: 'High' }],
+    logs: ['[LIVE] Loading 3D graph...'],
+    ai_report: 'AI SECURITY ANALYST // Demo Mode\nTarget: ishakdiga55-ops.github.io\nRisk: MEDIUM'
+  }
+};
+
+async function init() {
+  let data;
+  try {
+    const res = await fetch('./graph.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('no graph.json');
+    data = await res.json();
+  } catch (e) {
+    data = FALLBACK;
+  }
+
+  const meta = data.meta || {};
+  document.getElementById('m-host').textContent = meta.host || 'N/A';
+  document.getElementById('m-nodes').textContent = data.nodes.length;
+  document.getElementById('m-links').textContent = data.links.length;
+  document.getElementById('m-find').textContent = (meta.findings || []).length;
+  document.getElementById('badge').textContent = 'TARGET: ' + (meta.host || 'N/A');
+  document.getElementById('bottom-stats').textContent = `NODES ${data.nodes.length} // LINKS ${data.links.length}`;
+  document.getElementById('ai-report').textContent = meta.ai_report || 'No AI report';
+  document.getElementById('tech-list').textContent = (meta.technologies || []).join(' • ');
+
+  const logsEl = document.getElementById('logs');
+  (meta.logs || []).forEach(line => {
+    const div = document.createElement('div');
+    div.className = 'log-line';
+    div.textContent = line;
+    logsEl.appendChild(div);
+  });
+
+  const Graph = ForceGraph3D()(document.getElementById('graph'))
+    .graphData(data)
+    .backgroundColor('#03070b')
+    .nodeThreeObject(makeNode)
+    .nodeLabel(n => `${n.group}: ${n.label}`)
+    .linkColor(l => COLORS[(l.source && l.source.group) || ''] || '#38bdf8')
+    .linkOpacity(0.35)
+    .linkWidth(1)
+    .linkDirectionalParticles(2)
+    .linkDirectionalParticleSpeed(0.006)
+    .linkDirectionalParticleColor(() => '#67e8f9');
+
+  setTimeout(() => {
+    Graph.cameraPosition({ x: 0, y: 40, z: 260 }, { x: 0, y: 0, z: 0 }, 1500);
+    const controls = Graph.controls();
+    if (controls) { controls.autoRotate = true; controls.autoRotateSpeed = 0.6; }
+  }, 500);
+
+  setInterval(() => {
+    const d = new Date();
+    document.getElementById('clock').textContent = 'LIVE | ' + d.toLocaleTimeString();
+  }, 1000);
+}
+
+init();
+</script>
+</body>
+</html>
